@@ -7,6 +7,7 @@
         <field name="arch" type="xml">
             <field name="cost_method" position="after">
                 <field name="valuation" invisible="1"/>
+                <field name="categ_id"/>
             </field>
             <button name="action_valuation_at_date_details" position="attributes">
                 <attribute name="attrs">{'invisible': [('valuation', '!=', 'real_time')]}</attribute>

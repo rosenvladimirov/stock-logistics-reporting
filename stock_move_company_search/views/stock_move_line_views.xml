@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="stock_move_line_company_view_search" model="ir.ui.view">
+        <field name="name">stock.move.line.company.search</field>
+        <field name="model">stock.move.line</field>
+        <field name="inherit_id" ref="stock.stock_move_line_view_search"/>
+        <field name="arch" type="xml">
+             <xpath expr="//filter[@name='by_state']" position="after">
+                <filter string='Company' domain="[]" context="{'group_by': 'company_id'}" groups="base.group_multi_company"/>
+             </xpath>
+        </field>
+    </record>
+</odoo>

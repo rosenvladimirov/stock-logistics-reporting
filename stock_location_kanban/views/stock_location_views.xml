@@ -1,0 +1,119 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record model="ir.actions.act_window" id="current_location_open_quants">
+        <field name="context">{'search_default_productgroup': 1}</field>
+        <field name="domain">[('location_id', '=', active_id)]</field>
+        <field name="name">Current Stock on this location</field>
+        <field name="res_model">stock.quant</field>
+    </record>
+    <record id="stock_location_kanban" model="ir.ui.view">
+        <field name="name">stock.location.kanban</field>
+        <field name="model">stock.location</field>
+        <field name="arch" type="xml">
+            <kanban class="oe_background_grey o_kanban_dashboard o_emphasize_colors o_stock_kanban" create="0">
+                <field name="location_id"/>
+                <field name="company_id"/>
+                <field name="usage"/>
+                <field name="partner_id"/>
+                <field name="posx"/>
+                <field name="posy"/>
+                <field name="posz"/>
+                <field name="barcode"/>
+                <field name="name"/>
+                <field name="color"/>
+                <field name="id"/>
+                <templates>
+                    <t t-name="kanban-box">
+                        <div t-attf-class="#{kanban_color(record.color.raw_value)}">
+                            <div class="oe_kanban_global_click">
+                          <!--
+                            <div class="o_kanban_image">
+                                <img t-att-src="'/report/barcode/?type=%s&amp;value=%s&amp;width=%s&amp;height=%s' % ('datamatrix', record.barcode.raw_value, 75, 75)" t-att-width="'50'" t-att-height="'50'"/>
+                            </div>-->
+                            <div class="o_kanban_card_header_title">
+                                  <div class="o_primary">
+                                      <a type="object" name="get_location">
+                                          <field name="name"/>
+                                      </a>
+                                  </div>
+                                  <div class="o_secondary"><field class="o_secondary" name="location_id"/></div>
+                                  <div class="o_secondary"><field class="o_secondary" name="out_partner_id"/></div>
+                              </div>
+                            <div class="oe_kanban_details">
+                              <div class="row">
+                                  <div class="col-xs-6 o_kanban_card_manage_section o_kanban_manage_view">
+                                    <!--
+                                      <div class="o_kanban_card_manage_title">
+                                          <span>Products</span>
+                                      </div> -->
+                                      <div class="row">
+                                        <div class="col-xs-6">
+                                          <button name="%(stock.location_open_quants)d" type="action" class="btn btn-info" style="margin-top: 5px;" context="{'search_default_internal_loc': 1}">Current Stock</button>
+                                        </div>
+                                      </div>
+                                      <div class="row">
+                                        <div class="col-xs-6">
+                                          <button name="%(stock_location_kanban.current_location_open_quants)d" type="action" class="btn btn-info" style="margin-top: 5px;" context="{'search_default_internal_loc': 1}">Only Here Stock</button>
+                                        </div>
+                                      </div>
+                                      <div class="row">
+                                        <div class="col-xs-6">
+                                          <button name="%(stock.act_product_location_open)d" type="action" class="btn btn-info" style=" margin-top: 5px;" context="{'location_id': active_id}">Products</button>
+                                        </div>
+                                      </div>
+                                  </div>
+                                  <div class="col-xs-6 o_kanban_card_manage_section o_kanban_manage_new">
+                                      <!-- <div class="o_kanban_card_manage_title">
+                                          <span>Additional Information</span>
+                                      </div> -->
+                                      <!-- <div>
+                                          <field name="usage"/>
+                                      </div> -->
+                                      <div>
+                                          <field name="partner_id"/>
+                                      </div>
+                                      <div>
+                                          <field name="company_id"/>
+                                      </div>
+                                      <div class="o_kanban_card_manage_title">
+                                          <span>Localization</span>
+                                      </div>
+                                      <div>
+                                          <field name="posx"/>-<field name="posy"/>-<field name="posz"/>
+                                      </div>
+                                  </div>
+                              </div>
+                            </div>
+                        </div>
+                        </div>
+                    </t>
+                </templates>
+             </kanban>
+        </field>
+    </record>
+<!--    <record id="view_location_search" model="ir.ui.view">-->
+<!--        <field name="name">stock.location.search</field>-->
+<!--        <field name="model">stock.location</field>-->
+<!--        <field name="inherit_id" ref="stock.view_location_search"/>-->
+<!--        <field name="arch" type="xml">-->
+<!--            <xpath expr="//filter[@name='supplier']" position="after">-->
+<!--                <filter name="has_quantity" string="Has quantity" domain="[('has_quantity', '=', True)]" help="On Location have products with quantity"/>-->
+<!--                <filter name="no_quantity" string="No quantity" domain="[('has_quantity', '=', False)]" help="On Location have products with quantity"/>-->
+<!--            </xpath>-->
+<!--        </field>-->
+<!--    </record>-->
+
+    <record id="action_location_kanban" model="ir.actions.act_window">
+        <field name="name">Locations</field>
+        <field name="res_model">stock.location</field>
+        <field name="type">ir.actions.act_window</field>
+        <field name="view_mode">kanban,form</field>
+        <field name="view_type">form</field>
+        <field name="view_ids" eval="[(5, 0, 0), (0, 0, {'view_mode': 'kanban', 'view_id': ref('stock_location_kanban')})]"/>
+        <field name="view_id" ref="stock_location_kanban"/>
+        <field name="search_view_id" ref="stock.view_location_search"/>
+        <field name="context">{'search_default_in_location':1}</field>
+    </record>
+    <menuitem action="action_location_kanban" id="menu_action_location_kanban"
+        parent="stock.menu_stock_inventory_control" sequence="2" groups="stock.group_stock_multi_locations"/>
+</odoo>
