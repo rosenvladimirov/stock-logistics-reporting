@@ -180,7 +180,7 @@
 </template>
 
 <template id="report_package_barcode_label">
-    <t t-call="l10n_bg_extend.internal_labels_layout">
+    <t t-call="report_theming.internal_labels_layout">
         <t t-foreach="docs" t-as="o">
             <div class="page">
                 <div class="row">

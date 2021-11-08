@@ -11,6 +11,7 @@ This fix and add same changes in base reports in stok managment application.
     """,
     'depends': [
         'stock',
+        'report_theming',
     ],
     "demo" : [],
     "data" : [
