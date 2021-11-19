@@ -1,0 +1,148 @@
+# Copyright 2019 Ecosoft Co., Ltd. (http://ecosoft.co.th)
+# License AGPL-3.0 or later (http://www.gnu.org/licenses/agpl).
+
+from odoo import api, fields, models
+
+import logging
+_logger = logging.getLogger(__name__)
+
+
+class StockInventoryValuationView(models.TransientModel):
+    _name = 'stock.inventory.valuation.view'
+    _description = 'Stock Inventory Valuation View'
+
+    display_name = fields.Char()
+    qty_at_date = fields.Float()
+    uom_id = fields.Many2one(
+        comodel_name='product.uom',
+    )
+    currency_id = fields.Many2one(
+        comodel_name='res.currency',
+    )
+    cost_currency_id = fields.Many2one(
+        comodel_name='res.currency',
+    )
+    categ_id = fields.Many2one(
+        comodel_name='product.category',
+    )
+    standard_price = fields.Float()
+    stock_value = fields.Float()
+    cost_method = fields.Char()
+
+
+class StockInventoryCategValuationView(models.TransientModel):
+    _name = 'stock.inventory.categ.valuation.view'
+    _description = 'Stock Inventory Category valuation View'
+
+    display_name = fields.Char()
+    stock_value = fields.Float()
+    categ_id = fields.Many2one('product.category', 'Product category')
+    results = fields.One2many('stock.inventory.valuation.view', 'categ_id')
+
+
+class StockInventoryValuationReport(models.TransientModel):
+    _name = 'report.stock.inventory.valuation.report'
+    _description = 'Stock Inventory Valuation Report'
+
+    # Filters fields, used for data computation
+    company_id = fields.Many2one(
+        comodel_name='res.company',
+    )
+    compute_at_date = fields.Integer()
+    date = fields.Datetime()
+
+    # Data fields, used to browse report data
+    results = fields.Many2many(
+        comodel_name='stock.inventory.valuation.view',
+        compute='_compute_results',
+        help='Use compute fields, so there is nothing store in database',
+    )
+    category_result = fields.Many2many(
+        comodel_name='stock.inventory.categ.valuation.view',
+        compute='_compute_results',
+        help='Use compute fields by Category, so there is nothing store in database',
+    )
+    categ_ids = fields.Many2many('product.category', string='Category')
+    use_category = fields.Boolean()
+
+    @api.multi
+    def _compute_results(self):
+        self.ensure_one()
+        if not self.compute_at_date:
+            self.date = fields.Datetime.now()
+        products = self.env['product.product'].\
+            search([('type', '=', 'product'), ('qty_available', '!=', 0)]).\
+            with_context(dict(to_date=self.date, company_owned=True,
+                              create=False, edit=False))
+        CategoryLine = self.env['stock.inventory.categ.valuation.view']
+        ReportLine = self.env['stock.inventory.valuation.view']
+        categories = {}
+        stock_value = {}
+        for product in products:
+            categ_id = product.product_tmpl_id.categ_id
+            line = {
+                'display_name': product.with_context(lang=self.env.user.lang).display_name,
+                'qty_at_date': product.qty_available,
+                'uom_id': product.uom_id,
+                'currency_id': product.currency_id,
+                'cost_currency_id': product.currency_id,
+                'standard_price': product.account_standard_price,
+                'stock_value': product.stock_value,
+                'cost_method': product.cost_method,
+                'categ_id': categ_id,
+            }
+            if self.use_category:
+                _logger.info("CATEGORY %s" % self.categ_ids)
+                for category in self.categ_ids:
+                    _logger.info("PRODUCT(%s, %s) %s > %s and %s < %s" % (product, category,
+                                                                          categ_id.parent_left,
+                                                                          category.parent_left,
+                                                                          categ_id.parent_right,
+                                                                          category.parent_right))
+                    if not categories.get(category):
+                        categories[category] = set([])
+                    if not stock_value.get(category):
+                        stock_value[category] = 0.0
+                    if categ_id == category \
+                        or (categ_id.parent_left > category.parent_left
+                            and categ_id.parent_right < category.parent_right):
+                        categories[category].update([product.id])
+                        stock_value[category] += product.stock_value
+            if product.qty_available != 0:
+                self.results += ReportLine.new(line)
+        if self.use_category:
+            for category in self.categ_ids:
+                if categories.get(category) and stock_value.get(category):
+                    line = {
+                        'display_name': category.with_context(lang=self.env.user.lang).display_name,
+                        'stock_value': stock_value[category],
+                        'categ_id': category,
+                        'results': (4, list(categories[category])),
+                    }
+                    self.category_result += CategoryLine.new(line)
+
+    @api.multi
+    def print_report(self, report_type='qweb'):
+        self.ensure_one()
+        action = report_type == 'xlsx' and self.env.ref(
+            'stock_inventory_valuation_report.'
+            'action_stock_inventory_valuation_report_xlsx') or \
+            self.env.ref('stock_inventory_valuation_report.'
+                         'action_stock_inventory_valuation_report_pdf')
+        return action.report_action(self, config=False)
+
+    def _get_html(self):
+        result = {}
+        rcontext = {}
+        report = self.browse(self._context.get('active_id'))
+        if report:
+            rcontext['o'] = report
+            result['html'] = self.env.ref(
+                'stock_inventory_valuation_report.'
+                'report_stock_inventory_valuation_report_html').render(
+                    rcontext)
+        return result
+
+    @api.model
+    def get_html(self, given_context=None):
+        return self.with_context(given_context)._get_html()

@@ -10,7 +10,9 @@
     "author": "Eficent, Odoo Community Association (OCA)",
     "website": "https://github.com/OCA/stock-logistics-reporting",
     "category": "Warehouse Management",
-    "depends": ["stock_account"],
+    "depends": [
+        "stock_account",
+    ],
     "license": "AGPL-3",
     "data": [
         "views/product_product_views.xml",
