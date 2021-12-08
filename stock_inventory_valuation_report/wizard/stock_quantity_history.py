@@ -16,8 +16,7 @@ class StockQuantityHistory(models.TransientModel):
     def button_export_html(self):
         self.ensure_one()
         action = self.env.ref(
-            'stock_inventory_valuation_report.'
-            'action_stock_inventory_valuation_report_html')
+            'stock_inventory_valuation_report.action_stock_inventory_valuation_report_html')
         vals = action.read()[0]
         context1 = vals.get('context', {})
         if isinstance(context1, pycompat.string_types):
@@ -41,14 +40,23 @@ class StockQuantityHistory(models.TransientModel):
         report_type = 'xlsx'
         return self._export(report_type)
 
-    def _get_last_level_category(self):
-        return [(6, False, self.env['product.category'].search([('child_id', '=', [])]).ids)]
+    # def _get_last_level_category(self):
+    #     values = set([])
+    #     for line in self.env['product.category'].search([]):
+    #         if len(line.child_id.ids) == 0:
+    #             values.update([line.id])
+    #     return [(6, False, list(values))]
 
     def _prepare_stock_inventory_valuation_report(self):
         self.ensure_one()
-        categ_ids = self.categ_ids
-        if self.use_category and not categ_ids:
-            categ_ids = self._get_last_level_category()
+        categ_ids = [(6, False, self.categ_ids.ids)]
+        if self.use_category and len(self.categ_ids.ids) == 0:
+            values = set([])
+            for line in self.env['product.category'].search([]):
+                if len(line.child_id.ids) == 0:
+                    values.update([line.id])
+            categ_ids = [(6, False, list(values))]
+            # categ_ids = self._get_last_level_category()
         return {
             'company_id': self.env.user.company_id.id,
             'compute_at_date': self.compute_at_date,

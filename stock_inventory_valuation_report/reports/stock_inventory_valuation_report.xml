@@ -65,11 +65,10 @@
                 <t t-set="total" t-value="0.00"/>
                 <t t-if="o.use_category">
                     <t t-foreach="o.category_result" t-as="category">
-                        <t t-call="stock_inventory_valuation_report.report_stock_inventory_category_valuation_lines">
-                            <t t-foreach="category.results" t-as="line">
-                                <t t-call="stock_inventory_valuation_report.report_stock_inventory_valuation_lines"/>
-                                <t t-set="total" t-value="total+line.stock_value"/>
-                            </t>
+                        <t t-call="stock_inventory_valuation_report.report_stock_inventory_category_valuation_lines"/>
+                        <t t-foreach="o.get_results(category.categ_id)" t-as="line">
+                            <t t-call="stock_inventory_valuation_report.report_stock_inventory_valuation_lines"/>
+                            <t t-set="total" t-value="total+line.stock_value"/>
                         </t>
                     </t>
                 </t>
@@ -141,7 +140,7 @@
     </template>
 
     <template id="stock_inventory_valuation_report.report_stock_inventory_category_valuation_lines">
-        <div class="act_as_row lines">
+        <div class="act_as_row lines active">
             <div class="act_as_cell left">
                 <t t-esc="category_index+1"/>
             </div>
