@@ -10,6 +10,7 @@ class StockQuantityHistory(models.TransientModel):
     _inherit = 'stock.quantity.history'
 
     use_category = fields.Boolean()
+    show_account = fields.Boolean()
     categ_ids = fields.Many2many('product.category', string='Category')
 
     @api.multi
@@ -57,12 +58,16 @@ class StockQuantityHistory(models.TransientModel):
                     values.update([line.id])
             categ_ids = [(6, False, list(values))]
             # categ_ids = self._get_last_level_category()
+        if self.show_account and len(self.categ_ids.ids) != 0:
+            categ_ids = self.env['product.category'].search([('id', 'child_of', self.categ_ids.ids)])
+            categ_ids = [(6, False, categ_ids.ids)]
         return {
             'company_id': self.env.user.company_id.id,
             'compute_at_date': self.compute_at_date,
             'date': self.date,
             'categ_ids': categ_ids,
             'use_category': self.use_category,
+            'show_account': self.show_account,
         }
 
     def _export(self, report_type):

@@ -63,12 +63,22 @@
                 <!-- Display each lines -->
                 <t t-set="n" t-value="1"/>
                 <t t-set="total" t-value="0.00"/>
+                <t t-set="account_id" t-value="False"/>
                 <t t-if="o.use_category">
                     <t t-foreach="o.category_result" t-as="category">
+                        <t t-if="o.show_account and account_id != category.account_id">
+                            <t t-if="account_id">
+                                <t t-call="stock_inventory_valuation_report.report_stock_inventory_valuation_sub_total_lines"/>
+                            </t>
+                            <t t-set="account_id" t-value="category.account_id"/>
+                            <t t-call="stock_inventory_valuation_report.report_stock_inventory_category_acc_valuation_lines"/>
+                            <t t-set="sub_total" t-value="0.00"/>
+                        </t>
                         <t t-call="stock_inventory_valuation_report.report_stock_inventory_category_valuation_lines"/>
                         <t t-foreach="o.get_results(category.categ_id)" t-as="line">
                             <t t-call="stock_inventory_valuation_report.report_stock_inventory_valuation_lines"/>
                             <t t-set="total" t-value="total+line.stock_value"/>
+                            <t t-set="sub_total" t-value="sub_total+line.stock_value"/>
                         </t>
                     </t>
                 </t>
@@ -122,7 +132,12 @@
     <template id="stock_inventory_valuation_report.report_stock_inventory_valuation_lines">
         <div class="act_as_row lines">
             <div class="act_as_cell left">
-                <t t-esc="line_index+1"/>
+                <t t-if="o.use_category">
+                    <t t-esc="'%s.%s' % (category_index+1, line_index+1)"/>
+                </t>
+                <t t-else="">
+                    <t t-esc="line_index+1"/>
+                </t>
             </div>
             <div class="act_as_cell left">
                 <t t-esc="line.display_name"/>
@@ -139,18 +154,49 @@
         </div>
     </template>
 
+    <template id="stock_inventory_valuation_report.report_stock_inventory_category_acc_valuation_lines">
+        <div class="act_as_row lines active">
+            <div class="act_as_cell left"/>
+            <div class="act_as_cell left active">
+                <t t-esc="category.account_display_name"/>
+            </div>
+            <div class="act_as_cell right"/>
+            <div class="act_as_cell amount"/>
+            <div class="act_as_cell amount"/>
+        </div>
+    </template>
+
     <template id="stock_inventory_valuation_report.report_stock_inventory_category_valuation_lines">
         <div class="act_as_row lines active">
             <div class="act_as_cell left">
                 <t t-esc="category_index+1"/>
             </div>
             <div class="act_as_cell left">
-                <t t-esc="category.display_name"/>
+                <t t-if="o.show_account">
+                    <t t-esc="'%s-%s' % (category.account_display_name, category.display_name)"/>
+                </t>
+                <t t-else="">
+                    <t t-esc="category.display_name"/>
+                </t>
             </div>
             <div class="act_as_cell right"/>
             <div class="act_as_cell amount"/>
             <div class="act_as_cell amount">
                 <t t-esc="category.stock_value" t-options="{'widget': 'monetary', 'display_currency': res_company.currency_id}"/>
+            </div>
+        </div>
+    </template>
+
+    <template id="stock_inventory_valuation_report.report_stock_inventory_valuation_sub_total_lines">
+        <div class="act_as_row lines">
+            <div class="act_as_cell left"/>
+            <div class="act_as_cell left">
+                <t t-esc="account_id.display_name"/>
+            </div>
+            <div class="act_as_cell right"/>
+            <div class="act_as_cell amount"/>
+            <div class="total_row">
+                <t t-esc="sub_total" t-options="{'widget': 'monetary', 'display_currency': res_company.currency_id}"/>
             </div>
         </div>
     </template>

@@ -5,6 +5,12 @@
         <field name="model">product.product</field>
         <field name="inherit_id" ref="stock_account.view_stock_product_tree2"/>
         <field name="arch" type="xml">
+            <xpath expr="//tree" position="inside">
+                <field name="account_different" invisible="1"/>
+            </xpath>
+            <xpath expr="//tree" position="attributes">
+                <attribute name="decoration-danger">account_different==True</attribute>
+            </xpath>
             <field name="cost_method" position="after">
                 <field name="valuation" invisible="1"/>
                 <field name="categ_id"/>
@@ -17,7 +23,7 @@
             </button>
             <button name="action_valuation_at_date_details" position="after">
                 <button name="action_view_stock_moves"
-                        type="object" icon="fa-info-circle"
+                        type="object" icon="fa-truck"
                         attrs="{'invisible': [('cost_method', '!=', 'fifo')]}" />
             </button>
             <field name="stock_value" position="after">

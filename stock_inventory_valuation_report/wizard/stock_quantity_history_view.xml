@@ -8,6 +8,7 @@
             <xpath expr="//group" position="inside">
                 <group>
                     <field name="use_category"/>
+                    <field name="show_account" attrs="{'invisible': [('use_category', '=', False)]}"/>
 <!--                    <separator string="Choice category" attrs="{'invisible': [('use_category', '=', False)]}"/>-->
                     <field name="categ_ids" widget="many2many_tags" nolabel="1"
                            attrs="{'invisible': [('use_category', '=', False)]}"/>

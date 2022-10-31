@@ -103,18 +103,35 @@ class ReportStockInventoryValuationReportXlsx(models.TransientModel):
                 default_format=self.format_theader_blue_center)
             ws.freeze_panes(row_pos, 0)
 
-            total = 0.00
-            for line in o.results:
-                row_pos = self._write_line(
-                    ws, row_pos, ws_params, col_specs_section='data',
-                    render_space={
-                        'n': row_pos-5,
-                        'display_name': line.display_name or '',
-                        'qty_at_date': line.qty_at_date or 0.000,
-                        'standard_price': line.standard_price or 0.00,
-                        'stock_value': line.stock_value or 0.00,
-                    },
-                    default_format=self.format_tcell_left)
-                total += line.stock_value
+            if o.use_category:
+                for category in o.category_result:
+                    total = 0.00
+                    for line in o.get_results(category.categ_id):
+                        row_pos = self._write_line(
+                            ws, row_pos, ws_params, col_specs_section='data',
+                            render_space={
+                                'n': row_pos - 5,
+                                'display_name': line.display_name or '',
+                                'qty_at_date': line.qty_at_date or 0.000,
+                                'standard_price': line.standard_price or 0.00,
+                                'stock_value': line.stock_value or 0.00,
+                            },
+                            default_format=self.format_tcell_left)
+                        total += line.stock_value
+                    ws.write(row_pos, 4, total, self.format_theader_blue_amount_right)
+            else:
+                total = 0.00
+                for line in o.results:
+                    row_pos = self._write_line(
+                        ws, row_pos, ws_params, col_specs_section='data',
+                        render_space={
+                            'n': row_pos-5,
+                            'display_name': line.display_name or '',
+                            'qty_at_date': line.qty_at_date or 0.000,
+                            'standard_price': line.standard_price or 0.00,
+                            'stock_value': line.stock_value or 0.00,
+                        },
+                        default_format=self.format_tcell_left)
+                    total += line.stock_value
 
-            ws.write(row_pos, 4, total, self.format_theader_blue_amount_right)
+                ws.write(row_pos, 4, total, self.format_theader_blue_amount_right)

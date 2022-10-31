@@ -12,6 +12,8 @@
     "category": "Warehouse Management",
     "depends": [
         "stock_account",
+        "account_recalculate_stock_move",
+        "account_stock_product_valuation",
     ],
     "license": "AGPL-3",
     "data": [
