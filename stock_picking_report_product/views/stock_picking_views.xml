@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="action_stock_picking_report_variants" model="ir.actions.client">
+        <field name="name">Stock Picking Variants</field>
+        <field name="tag">stock_picking_planning_report_backend</field>
+        <field name="context" eval="{'active_model': 'stock.picking.report.variant.product'}" />
+    </record>
+    <record id="view_picking_form" model="ir.ui.view">
+        <field name="name">stock.picking.form</field>
+        <field name="model">stock.picking</field>
+        <field name="inherit_id" ref="stock.view_picking_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//div[@name='button_box']" position="inside">
+                <button name="%(action_stock_picking_report_variants)d"
+                        type="action"
+                        string="Report by Variants"
+                        class="oe_stat_button"
+                        icon="fa-sticky-note-o"
+                        context="{'order_id': active_id}"
+                        states="done"
+                        attrs='{"invisible": [("picking_type_code", "=", "outgoing")]}'
+                />
+            </xpath>
+        </field>
+    </record>
+</odoo>

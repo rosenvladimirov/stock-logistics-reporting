@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <template id="stock_picking_planning_assets_backend"
+              name="stock_picking_report_product assets" inherit_id="web.assets_backend">
+        <xpath expr="." position="inside">
+            <link href="/stock_picking_report_product/static/src/css/report.less" rel="stylesheet"/>
+            <script type="text/javascript"
+                    src="/stock_picking_report_product/static/src/js/stock_picking_planning_report_widgets.js"/>
+            <script type="text/javascript"
+                    src="/stock_picking_report_product/static/src/js/stock_picking_planning_report_backend.js"/>
+        </xpath>
+    </template>
+</odoo>
